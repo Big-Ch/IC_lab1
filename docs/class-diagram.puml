@@ -1,0 +1,337 @@
+@startuml Class Diagram - Organization Management System
+
+!define ENTITY_COLOR #E3F2FD
+!define DTO_COLOR #FFF9C4
+!define REPOSITORY_COLOR #E8F5E9
+!define RESOURCE_COLOR #F5F5F5
+!define ENUM_COLOR #FCE4EC
+
+skinparam classAttributeIconSize 0
+skinparam backgroundColor white
+skinparam shadowing false
+
+title Class Diagram - Organization Management System (Core Domain)
+
+' ============== ENUMS ==============
+enum OrganizationType <<enumeration>> ENUM_COLOR {
+  GOVERNMENT
+  PRIVATE_LIMITED_COMPANY
+  OPEN_JOINT_STOCK_COMPANY
+}
+
+enum FilterOperation <<enumeration>> ENUM_COLOR {
+  EQUALS
+  CONTAINS
+}
+
+enum SortingOrder <<enumeration>> ENUM_COLOR {
+  ASC
+  DESC
+}
+
+' ============== MODEL ENTITIES ==============
+class Organization <<entity>> ENTITY_COLOR {
+  - id: long
+  - name: String
+  - creationDate: LocalDate
+  - annualTurnover: long
+  - employeesCount: Integer
+  - rating: Double
+  - type: OrganizationType
+  --
+  + getId(): long
+  + setName(name: String): void
+  + setCoordinates(coordinates: Coordinates): void
+  + setOfficialAddress(address: Address): void
+  + setPostalAddress(address: Address): void
+  + getAnnualTurnover(): long
+  + getEmployeesCount(): Integer
+  + getRating(): Double
+}
+
+class Coordinates <<entity>> ENTITY_COLOR {
+  - id: long
+  - x: Double
+  - y: Integer
+  --
+  + getId(): long
+  + getX(): Double
+  + getY(): Integer
+  + setX(x: Double): void
+  + setY(y: Integer): void
+}
+
+class Address <<entity>> ENTITY_COLOR {
+  - id: long
+  - street: String
+  --
+  + getId(): long
+  + getStreet(): String
+  + setStreet(street: String): void
+}
+
+class Location <<entity>> ENTITY_COLOR {
+  - id: long
+  - x: long
+  - y: float
+  - name: String
+  --
+  + getId(): long
+  + getX(): long
+  + getY(): float
+  + getName(): String
+}
+
+' ============== DTO (JSON) ==============
+class OrganizationJson <<DTO>> DTO_COLOR {
+  - id: long
+  - name: String
+  - coordinates: CoordinatesJson
+  - creationDate: LocalDate
+  - officialAddress: AddressJson
+  - annualTurnover: long
+  - employeesCount: Integer
+  - rating: Double
+  - type: OrganizationType
+  - postalAddress: AddressJson
+  --
+  + validate(): boolean
+}
+
+class CoordinatesJson <<DTO>> DTO_COLOR {
+  - id: long
+  - x: Double
+  - y: Integer
+}
+
+class AddressJson <<DTO>> DTO_COLOR {
+  - id: long
+  - street: String
+}
+
+class LocationJson <<DTO>> DTO_COLOR {
+  - id: long
+  - x: long
+  - y: float
+  - name: String
+}
+
+class PaginatedResponse<T> <<DTO>> DTO_COLOR {
+  - data: List<T>
+  - currentPage: int
+  - pageSize: int
+  - totalItems: long
+  - totalPages: int
+  --
+  + getData(): List<T>
+  + getCurrentPage(): int
+  + getTotalPages(): int
+}
+
+' ============== REPOSITORIES ==============
+abstract class AbstractRepository<T> <<repository>> REPOSITORY_COLOR {
+  # entityManager: EntityManager
+  # entityType: Class<T>
+  --
+  + findById(id: long): T
+  + save(entity: T): T
+  + delete(entity: T): void
+  + delete(id: long): void
+  + findAll(): List<T>
+}
+
+class OrganizationRepository <<repository>> REPOSITORY_COLOR {
+  --
+  + findAll(filter: Filter): PaginatedResponse<Organization>
+  + findFirstByTypeAny(type: OrganizationType): Organization
+  + sumAllRatings(): Double
+  + findByNameStartingWith(prefix: String): List<Organization>
+  + averageEmployeesOfTop10ByTurnover(): Double
+  + findTop2ByAnnualTurnover(): List<Organization>
+  + findUniqueTypes(): List<OrganizationType>
+}
+
+class CoordinatesRepository <<repository>> REPOSITORY_COLOR {
+  --
+  + findById(id: long): Coordinates
+  + save(coordinates: Coordinates): Coordinates
+}
+
+class AddressRepository <<repository>> REPOSITORY_COLOR {
+  --
+  + findById(id: long): Address
+  + save(address: Address): Address
+}
+
+class LocationRepository <<repository>> REPOSITORY_COLOR {
+  --
+  + findById(id: long): Location
+  + save(location: Location): Location
+}
+
+' ============== RESOURCES (REST) ==============
+class OrganizationResource <<REST>> RESOURCE_COLOR {
+  - organizationRepository: OrganizationRepository
+  - coordinatesRepository: CoordinatesRepository
+  - addressRepository: AddressRepository
+  - organizationMapper: OrganizationMapper
+  --
+  + getOrganization(id: long): Response
+  + getAll(page, size, sortBy, sortOrder, filters): Response
+  + newOrganization(json: OrganizationJson): Response
+  + deleteOrganization(id: long): Response
+  + updateOrganization(json: OrganizationJson): Response
+  + getOrganizationTypes(): Response
+}
+
+class OrganizationOperationsResource <<REST>> RESOURCE_COLOR {
+  - organizationRepository: OrganizationRepository
+  - addressRepository: AddressRepository
+  - organizationMapper: OrganizationMapper
+  --
+  + deleteByType(type: String): Response
+  + sumRatings(): Response
+  + getByNameStartsWith(prefix: String): Response
+  + averageEmployeesTop10(): Response
+  + changeAddressTop2(addressJson: AddressJson): Response
+}
+
+class CoordinatesResource <<REST>> RESOURCE_COLOR {
+  - coordinatesRepository: CoordinatesRepository
+  - coordinatesMapper: CoordinatesMapper
+  --
+  + getCoordinates(id: long): Response
+  + newCoordinates(json: CoordinatesJson): Response
+  + deleteCoordinates(id: long): Response
+  + updateCoordinates(json: CoordinatesJson): Response
+}
+
+' ============== MAPPERS ==============
+interface OrganizationMapper <<mapper>> {
+  + toOrganizationJson(organization: Organization): OrganizationJson
+  + toOrganization(json: OrganizationJson): Organization
+  + toOrganizationJsonList(list: List<Organization>): List<OrganizationJson>
+}
+
+interface CoordinatesMapper <<mapper>> {
+  + toCoordinatesJson(coordinates: Coordinates): CoordinatesJson
+  + toCoordinates(json: CoordinatesJson): Coordinates
+}
+
+interface AddressMapper <<mapper>> {
+  + toAddressJson(address: Address): AddressJson
+  + toAddress(json: AddressJson): Address
+}
+
+' ============== UTILITY ==============
+class Filter {
+  - pageNumber: int
+  - pageSize: int
+  - sortingField: String
+  - sortingOrder: SortingOrder
+  - filterField: String
+  - filterValue: String
+  - filterOperation: FilterOperation
+  --
+  + getOffset(): int
+  + getSortingRequest(): String
+}
+
+class ResponseBuilder {
+  --
+  + {static} serverError(message: String): Response
+  + {static} notFound(message: String): Response
+}
+
+class OrganizationWebSocket <<WebSocket>> {
+  - {static} sessions: Set<Session>
+  --
+  + onOpen(session: Session): void
+  + onClose(session: Session): void
+  + {static} broadcastUpdate(action: String, organizationId: long): void
+}
+
+' ============== RELATIONSHIPS ==============
+
+' Entity relationships
+Organization "1" *-- "1" Coordinates : has
+Organization "1" o-- "0..1" Address : officialAddress
+Organization "1" o-- "0..1" Address : postalAddress
+Organization --> OrganizationType : uses
+
+' DTO relationships
+OrganizationJson "1" *-- "1" CoordinatesJson : has
+OrganizationJson "1" o-- "0..1" AddressJson : officialAddress
+OrganizationJson "1" o-- "0..1" AddressJson : postalAddress
+OrganizationJson --> OrganizationType : uses
+
+' Repository inheritance
+OrganizationRepository --|> AbstractRepository
+CoordinatesRepository --|> AbstractRepository
+AddressRepository --|> AbstractRepository
+LocationRepository --|> AbstractRepository
+
+' Repository manages entities
+OrganizationRepository ..> Organization : manages
+CoordinatesRepository ..> Coordinates : manages
+AddressRepository ..> Address : manages
+LocationRepository ..> Location : manages
+
+' Resource dependencies
+OrganizationResource ..> OrganizationRepository : uses
+OrganizationResource ..> CoordinatesRepository : uses
+OrganizationResource ..> AddressRepository : uses
+OrganizationResource ..> OrganizationMapper : uses
+OrganizationResource ..> OrganizationJson : uses
+
+OrganizationOperationsResource ..> OrganizationRepository : uses
+OrganizationOperationsResource ..> AddressRepository : uses
+OrganizationOperationsResource ..> OrganizationMapper : uses
+
+CoordinatesResource ..> CoordinatesRepository : uses
+CoordinatesResource ..> CoordinatesMapper : uses
+
+' Mapper relationships
+OrganizationMapper ..> Organization : converts
+OrganizationMapper ..> OrganizationJson : converts
+CoordinatesMapper ..> Coordinates : converts
+CoordinatesMapper ..> CoordinatesJson : converts
+AddressMapper ..> Address : converts
+AddressMapper ..> AddressJson : converts
+
+' Utility relationships
+OrganizationRepository ..> Filter : uses
+Filter --> FilterOperation : uses
+Filter --> SortingOrder : uses
+
+OrganizationWebSocket ..> Organization : broadcasts
+
+note right of Organization
+  Main entity representing
+  an organization with all
+  business attributes
+end note
+
+note right of OrganizationResource
+  REST API endpoints:
+  GET, POST, PATCH, DELETE
+  for CRUD operations
+end note
+
+note right of OrganizationOperationsResource
+  Special operations:
+  - Delete by type
+  - Sum ratings
+  - Search by name prefix
+  - Average employees top 10
+  - Change address top 2
+end note
+
+note right of AbstractRepository
+  Generic repository with
+  common CRUD operations
+  using JPA EntityManager
+end note
+
+@enduml
+

@@ -1,0 +1,15 @@
+# WildFly CLI скрипт для настройки PostgreSQL 42.7.0 DataSource (для сервера helios/se.ifmo.ru)
+
+# Подключение к серверу
+connect
+
+# Добавление PostgreSQL JDBC драйвера
+/subsystem=datasources/jdbc-driver=postgresql:add(driver-name=postgresql,driver-module-name=org.postgresql,driver-class-name=org.postgresql.Driver)
+
+# Создание DataSource для кафедрального сервера
+# ЗАМЕНИТЕ s######, ВАШ_ЛОГИН и ВАШ_ПАРОЛЬ на свои данные!
+data-source add --name=PostgresDS --jndi-name=java:jboss/datasources/PostgresDS --driver-name=postgresql --connection-url=jdbc:postgresql://pg:5432/studs --user-name=ВАШ_ЛОГИН --password=ВАШ_ПАРОЛЬ --validate-on-match=true --background-validation=false --valid-connection-checker-class-name=org.jboss.jca.adapters.jdbc.extensions.postgres.PostgreSQLValidConnectionChecker --exception-sorter-class-name=org.jboss.jca.adapters.jdbc.extensions.postgres.PostgreSQLExceptionSorter
+
+# Тест соединения
+/subsystem=datasources/data-source=PostgresDS:test-connection-in-pool
+

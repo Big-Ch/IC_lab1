@@ -1,0 +1,20 @@
+# Скрипт для обновления существующего DataSource
+
+connect
+
+# Удаление старого DataSource
+echo "=== Removing old PostgresDS ==="
+data-source remove --name=PostgresDS
+
+# Добавление драйвера (если еще не добавлен)
+echo "=== Adding PostgreSQL driver ==="
+/subsystem=datasources/jdbc-driver=postgresql:add(driver-name=postgresql,driver-module-name=org.postgresql,driver-class-name=org.postgresql.Driver)
+
+# Создание нового DataSource
+echo "=== Creating new PostgresDS ==="
+data-source add --name=PostgresDS --jndi-name=java:jboss/datasources/PostgresDS --driver-name=postgresql --connection-url=jdbc:postgresql://localhost:5432/organizations_db --user-name=postgres --password=postgres --validate-on-match=true --background-validation=false --valid-connection-checker-class-name=org.jboss.jca.adapters.jdbc.extensions.postgres.PostgreSQLValidConnectionChecker --exception-sorter-class-name=org.jboss.jca.adapters.jdbc.extensions.postgres.PostgreSQLExceptionSorter
+
+# Тест подключения
+echo "=== Testing connection ==="
+/subsystem=datasources/data-source=PostgresDS:test-connection-in-pool
+

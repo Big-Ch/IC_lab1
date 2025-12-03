@@ -1,0 +1,118 @@
+.home-container {
+    padding: 60px 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+    animation: fadeIn 0.8s ease;
+}
+
+h1 {
+    color: var(--primary-color);
+    font-size: 3.5rem;
+    margin-bottom: 30px;
+    font-weight: 800;
+    text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.1);
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+h1::after {
+    content: '';
+    display: block;
+    width: 200px;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+    margin: 20px auto;
+    border-radius: 2px;
+}
+
+div[style*="text-align: center"] {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 247, 244, 0.95) 100%);
+    padding: 50px;
+    border-radius: 24px;
+    box-shadow: 0 10px 40px rgba(45, 122, 78, 0.15);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(45, 122, 78, 0.1);
+}
+
+p[style*="font-size: 18px"] {
+    color: var(--text-secondary);
+    font-size: 1.4rem !important;
+    margin-bottom: 40px !important;
+    line-height: 1.8;
+    font-weight: 400;
+}
+
+.btn-primary {
+    display: inline-block;
+    padding: 18px 40px;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 50px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    transition: all 0.4s ease;
+    box-shadow: 0 8px 24px rgba(45, 122, 78, 0.3);
+    position: relative;
+    overflow: hidden;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.5s ease;
+}
+
+.btn-primary:hover::before {
+    left: 100%;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-color) 100%);
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 12px 36px rgba(45, 122, 78, 0.4);
+}
+
+.btn-primary:active {
+    transform: translateY(-2px) scale(1.02);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.home-container::before {
+  content: '🏢';
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-size: 6rem;
+  opacity: 0.1;
+  animation: float 3s ease-in-out infinite;
+}

@@ -1,0 +1,186 @@
+<div class="container">
+  <h2>{{ isEditMode ? 'Edit Organization' : 'Create Organization' }}</h2>
+
+  <div class="error-message" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <form (ngSubmit)="onSubmit()" #orgForm="ngForm">
+    <div class="form-group">
+      <label for="name">Name *</label>
+      <input
+        type="text"
+        id="name"
+        name="name"
+        [(ngModel)]="organization.name"
+        required
+        #nameField="ngModel"
+        class="form-control"
+        [class.invalid]="nameField.invalid && nameField.touched"
+      />
+      <div *ngIf="nameField.invalid && nameField.touched" class="field-error">
+        <small *ngIf="nameField.errors?.['required']">Name is required and cannot be empty</small>
+      </div>
+    </div>
+
+    <h3>Coordinates *</h3>
+    <div class="form-group">
+      <label for="coordX">X *</label>
+      <input
+        type="number"
+        id="coordX"
+        name="coordX"
+        [(ngModel)]="organization.coordinates.x"
+        required
+        step="0.01"
+        #coordXField="ngModel"
+        class="form-control"
+        [class.invalid]="coordXField.invalid && coordXField.touched"
+      />
+      <div *ngIf="coordXField.invalid && coordXField.touched" class="field-error">
+        <small *ngIf="coordXField.errors?.['required']">X coordinate is required</small>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="coordY">Y * (max: 458)</label>
+      <input
+        type="number"
+        id="coordY"
+        name="coordY"
+        [(ngModel)]="organization.coordinates.y"
+        required
+        max="458"
+        #coordYField="ngModel"
+        class="form-control"
+        [class.invalid]="coordYField.invalid && coordYField.touched"
+      />
+      <div *ngIf="coordYField.invalid && coordYField.touched" class="field-error">
+        <small *ngIf="coordYField.errors?.['required']">Y coordinate is required</small>
+        <small *ngIf="coordYField.errors?.['max']">Y coordinate must not exceed 458</small>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="annualTurnover">Annual Turnover * (must be positive)</label>
+      <input
+        type="number"
+        id="annualTurnover"
+        name="annualTurnover"
+        [(ngModel)]="organization.annualTurnover"
+        required
+        min="1"
+        #annualTurnoverField="ngModel"
+        class="form-control"
+        [class.invalid]="annualTurnoverField.invalid && annualTurnoverField.touched"
+      />
+      <div *ngIf="annualTurnoverField.invalid && annualTurnoverField.touched" class="field-error">
+        <small *ngIf="annualTurnoverField.errors?.['required']">Annual turnover is required</small>
+        <small *ngIf="annualTurnoverField.errors?.['min']">Annual turnover must be greater than 0 (positive value required)</small>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="employeesCount">Employees Count * (must be positive)</label>
+      <input
+        type="number"
+        id="employeesCount"
+        name="employeesCount"
+        [(ngModel)]="organization.employeesCount"
+        required
+        min="1"
+        #employeesCountField="ngModel"
+        class="form-control"
+        [class.invalid]="employeesCountField.invalid && employeesCountField.touched"
+      />
+      <div *ngIf="employeesCountField.invalid && employeesCountField.touched" class="field-error">
+        <small *ngIf="employeesCountField.errors?.['required']">Employees count is required</small>
+        <small *ngIf="employeesCountField.errors?.['min']">Employees count must be greater than 0 (positive integer required)</small>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="rating">Rating * (must be positive)</label>
+      <input
+        type="number"
+        id="rating"
+        name="rating"
+        [(ngModel)]="organization.rating"
+        required
+        min="0.01"
+        step="0.01"
+        #ratingField="ngModel"
+        class="form-control"
+        [class.invalid]="ratingField.invalid && ratingField.touched"
+      />
+      <div *ngIf="ratingField.invalid && ratingField.touched" class="field-error">
+        <small *ngIf="ratingField.errors?.['required']">Rating is required</small>
+        <small *ngIf="ratingField.errors?.['min']">Rating must be greater than 0 (positive value required)</small>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="type">Organization Type *</label>
+      <select
+        id="type"
+        name="type"
+        [(ngModel)]="organization.type"
+        required
+        #typeField="ngModel"
+        class="form-control"
+        [class.invalid]="typeField.invalid && typeField.touched"
+      >
+        <option *ngFor="let type of organizationTypes" [value]="type">
+          {{ type }}
+        </option>
+      </select>
+      <div *ngIf="typeField.invalid && typeField.touched" class="field-error">
+        <small *ngIf="typeField.errors?.['required']">Organization type is required</small>
+      </div>
+    </div>
+
+    <h3>Official Address</h3>
+    <div class="form-group">
+      <label for="officialStreet">Street (max 180 characters)</label>
+      <input
+        type="text"
+        id="officialStreet"
+        name="officialStreet"
+        [(ngModel)]="organization.officialAddress!.street"
+        maxlength="180"
+        #officialStreetField="ngModel"
+        class="form-control"
+        [class.invalid]="officialStreetField.invalid && officialStreetField.touched"
+      />
+      <div *ngIf="officialStreetField.invalid && officialStreetField.touched" class="field-error">
+        <small *ngIf="officialStreetField.errors?.['maxlength']">Street cannot exceed 180 characters</small>
+      </div>
+    </div>
+
+    <h3>Postal Address</h3>
+    <div class="form-group">
+      <label for="postalStreet">Street (max 180 characters)</label>
+      <input
+        type="text"
+        id="postalStreet"
+        name="postalStreet"
+        [(ngModel)]="organization.postalAddress!.street"
+        maxlength="180"
+        #postalStreetField="ngModel"
+        class="form-control"
+        [class.invalid]="postalStreetField.invalid && postalStreetField.touched"
+      />
+      <div *ngIf="postalStreetField.invalid && postalStreetField.touched" class="field-error">
+        <small *ngIf="postalStreetField.errors?.['maxlength']">Street cannot exceed 180 characters</small>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="!orgForm.valid">
+        {{ isEditMode ? 'Update' : 'Create' }}
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="cancel()">
+        Cancel
+      </button>
+    </div>
+  </form>
+</div>
+

@@ -1,0 +1,114 @@
+@startuml Sequence Diagram - Create Organization
+
+!define CLIENT_COLOR #E3F2FD
+!define RESOURCE_COLOR #F5F5F5
+!define REPOSITORY_COLOR #E8F5E9
+!define DATABASE_COLOR #FFE0B2
+
+skinparam backgroundColor white
+skinparam shadowing false
+
+title Sequence Diagram - Create Organization Flow
+
+actor "Client (Browser)" as Client CLIENT_COLOR
+participant "OrganizationResource" as Resource RESOURCE_COLOR
+participant "OrganizationMapper" as Mapper
+participant "CoordinatesRepository" as CoordRepo REPOSITORY_COLOR
+participant "AddressRepository" as AddrRepo REPOSITORY_COLOR
+participant "OrganizationRepository" as OrgRepo REPOSITORY_COLOR
+participant "OrganizationWebSocket" as WebSocket
+database "PostgreSQL" as DB DATABASE_COLOR
+
+== Create Organization Request ==
+
+Client -> Resource : POST /organizations\n(OrganizationJson)
+activate Resource
+
+Resource -> Resource : validate(OrganizationJson)
+
+alt Coordinates ID > 0
+    Resource -> CoordRepo : findById(coordinatesId)
+    activate CoordRepo
+    CoordRepo -> DB : SELECT * FROM coordinates WHERE id=?
+    activate DB
+    DB --> CoordRepo : Coordinates
+    deactivate DB
+    CoordRepo --> Resource : Coordinates
+    deactivate CoordRepo
+else Create new Coordinates
+    Resource -> CoordRepo : save(new Coordinates)
+    activate CoordRepo
+    CoordRepo -> DB : INSERT INTO coordinates
+    activate DB
+    DB --> CoordRepo : saved Coordinates
+    deactivate DB
+    CoordRepo --> Resource : Coordinates
+    deactivate CoordRepo
+end
+
+alt Official Address provided
+    alt Address ID > 0
+        Resource -> AddrRepo : findById(addressId)
+        activate AddrRepo
+        AddrRepo -> DB : SELECT * FROM address WHERE id=?
+        activate DB
+        DB --> AddrRepo : Address
+        deactivate DB
+        AddrRepo --> Resource : Address
+        deactivate AddrRepo
+    else Create new Address
+        Resource -> AddrRepo : save(new Address)
+        activate AddrRepo
+        AddrRepo -> DB : INSERT INTO address
+        activate DB
+        DB --> AddrRepo : saved Address
+        deactivate DB
+        AddrRepo --> Resource : Address
+        deactivate AddrRepo
+    end
+end
+
+alt Postal Address provided
+    Resource -> AddrRepo : save(new Address)
+    activate AddrRepo
+    AddrRepo -> DB : INSERT INTO address
+    activate DB
+    DB --> AddrRepo : saved Address
+    deactivate DB
+    AddrRepo --> Resource : Address
+    deactivate AddrRepo
+end
+
+Resource -> Mapper : toOrganization(OrganizationJson)
+activate Mapper
+Mapper --> Resource : Organization entity
+deactivate Mapper
+
+Resource -> Resource : setCoordinates(coordinates)
+Resource -> Resource : setOfficialAddress(address)
+Resource -> Resource : setPostalAddress(address)
+
+Resource -> OrgRepo : save(organization)
+activate OrgRepo
+OrgRepo -> DB : INSERT INTO organization
+activate DB
+DB --> OrgRepo : saved Organization
+deactivate DB
+OrgRepo --> Resource : Organization
+deactivate OrgRepo
+
+Resource -> WebSocket : broadcastUpdate("create", organizationId)
+activate WebSocket
+WebSocket -> WebSocket : notify all connected clients
+deactivate WebSocket
+
+Resource -> Mapper : toOrganizationJson(organization)
+activate Mapper
+Mapper --> Resource : OrganizationJson
+deactivate Mapper
+
+Resource --> Client : HTTP 200 OK\n(OrganizationJson)
+deactivate Resource
+
+@enduml
+

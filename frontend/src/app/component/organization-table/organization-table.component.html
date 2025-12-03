@@ -1,0 +1,85 @@
+<div class="container">
+  <h2>Organizations</h2>
+  
+  <div class="toolbar">
+    <button class="btn btn-primary" (click)="createOrganization()">Create Organization</button>
+  </div>
+
+  <div class="filter-section">
+    <h3>Filter</h3>
+    <div class="filter-form">
+      <select [(ngModel)]="filterField" class="form-control">
+        <option value="">Select field</option>
+        <option value="name">Name</option>
+        <option value="type">Type</option>
+        <option value="annualTurnover">Annual Turnover</option>
+        <option value="employeesCount">Employees Count</option>
+        <option value="rating">Rating</option>
+      </select>
+      
+      <select [(ngModel)]="filterOperation" class="form-control">
+        <option value="CONTAINS">Contains</option>
+        <option value="EQUALS">Equals</option>
+      </select>
+      
+      <input 
+        type="text" 
+        [(ngModel)]="filterValue" 
+        placeholder="Filter value" 
+        class="form-control"
+        (keyup.enter)="onFilter()"
+      />
+      
+      <button class="btn btn-secondary" (click)="onFilter()">Apply Filter</button>
+      <button class="btn btn-secondary" (click)="clearFilter()">Clear Filter</button>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <table class="table">
+      <thead>
+        <tr>
+          <th (click)="onSort('id')">ID {{ sortBy === 'id' ? (sortOrder === 'ASC' ? '↑' : '↓') : '' }}</th>
+          <th (click)="onSort('name')">Name {{ sortBy === 'name' ? (sortOrder === 'ASC' ? '↑' : '↓') : '' }}</th>
+          <th>Coordinates</th>
+          <th (click)="onSort('annualTurnover')">Annual Turnover {{ sortBy === 'annualTurnover' ? (sortOrder === 'ASC' ? '↑' : '↓') : '' }}</th>
+          <th (click)="onSort('employeesCount')">Employees {{ sortBy === 'employeesCount' ? (sortOrder === 'ASC' ? '↑' : '↓') : '' }}</th>
+          <th (click)="onSort('rating')">Rating {{ sortBy === 'rating' ? (sortOrder === 'ASC' ? '↑' : '↓') : '' }}</th>
+          <th (click)="onSort('type')">Type {{ sortBy === 'type' ? (sortOrder === 'ASC' ? '↑' : '↓') : '' }}</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let org of organizations">
+          <td>{{ org.id }}</td>
+          <td>{{ org.name }}</td>
+          <td>({{ org.coordinates.x }}, {{ org.coordinates.y }})</td>
+          <td>{{ org.annualTurnover }}</td>
+          <td>{{ org.employeesCount }}</td>
+          <td>{{ org.rating }}</td>
+          <td>{{ org.type }}</td>
+          <td>
+            <button class="btn btn-sm btn-info" (click)="viewOrganization(org.id)">View</button>
+            <button class="btn btn-sm btn-warning" (click)="editOrganization(org.id)">Edit</button>
+            <button class="btn btn-sm btn-danger" (click)="deleteOrganization(org.id)">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination">
+    <button [disabled]="currentPage === 1" (click)="onPageChange(currentPage - 1)">Previous</button>
+    <span *ngFor="let page of pages">
+      <button 
+        [class.active]="page === currentPage" 
+        (click)="onPageChange(page)"
+      >
+        {{ page }}
+      </button>
+    </span>
+    <button [disabled]="currentPage === totalPages" (click)="onPageChange(currentPage + 1)">Next</button>
+    <span class="page-info">Page {{ currentPage }} of {{ totalPages }} (Total: {{ totalItems }} items)</span>
+  </div>
+</div>
+

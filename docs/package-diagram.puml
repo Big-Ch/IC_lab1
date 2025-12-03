@@ -1,0 +1,123 @@
+@startuml Package Diagram - Organization Management System
+
+!define LIGHTBLUE #E3F2FD
+!define LIGHTGREEN #E8F5E9
+!define LIGHTYELLOW #FFF9C4
+!define LIGHTPINK #FCE4EC
+!define LIGHTGRAY #F5F5F5
+
+skinparam packageStyle rectangle
+skinparam backgroundColor white
+skinparam shadowing false
+
+title Package Diagram - Organization Management System
+
+package "org.lab" {
+    
+    package "model" LIGHTBLUE {
+        class Organization
+        class Coordinates
+        class Address
+        class Location
+        
+        package "enums" {
+            enum OrganizationType
+        }
+    }
+    
+    package "json" LIGHTYELLOW {
+        class OrganizationJson
+        class CoordinatesJson
+        class AddressJson
+        class LocationJson
+        class PaginatedResponse
+    }
+    
+    package "repository" LIGHTGREEN {
+        class AbstractRepository
+        class OrganizationRepository
+        class CoordinatesRepository
+        class AddressRepository
+        class LocationRepository
+    }
+    
+    package "mapper" LIGHTPINK {
+        interface OrganizationMapper
+        interface CoordinatesMapper
+        interface AddressMapper
+        interface LocationMapper
+    }
+    
+    package "resource" LIGHTGRAY {
+        class OrganizationResource
+        class OrganizationOperationsResource
+        class CoordinatesResource
+        class LocationResource
+    }
+    
+    package "util" {
+        class Filter
+        class ResponseBuilder
+        enum FilterOperation
+        enum SortingOrder
+    }
+    
+    package "websocket" {
+        class OrganizationWebSocket
+    }
+    
+    package "filter" {
+        class CorsFilter
+    }
+    
+    package "config" {
+        class JacksonConfig
+    }
+    
+    class RestApplication
+}
+
+' Dependencies
+resource --> json : uses
+resource --> repository : uses
+resource --> mapper : uses
+resource --> model : uses
+resource --> util : uses
+
+repository --> model : manages
+repository ..> util : uses
+
+mapper --> model : converts
+mapper --> json : converts
+
+json --> model : represents
+
+websocket --> model : broadcasts
+
+note right of model
+  Core domain models
+  representing business entities
+end note
+
+note right of json
+  DTO (Data Transfer Objects)
+  for REST API communication
+end note
+
+note right of repository
+  Data access layer
+  using JPA/Hibernate
+end note
+
+note right of mapper
+  MapStruct mappers
+  for entity-DTO conversion
+end note
+
+note right of resource
+  JAX-RS REST endpoints
+  handling HTTP requests
+end note
+
+@enduml
+

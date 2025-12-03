@@ -1,0 +1,174 @@
+@startuml Component Diagram - Organization Management System
+
+!define FRONTEND_COLOR #E3F2FD
+!define BACKEND_COLOR #E8F5E9
+!define DATABASE_COLOR #FFE0B2
+!define EXTERNAL_COLOR #FCE4EC
+
+skinparam componentStyle rectangle
+skinparam backgroundColor white
+skinparam shadowing false
+
+title Component Diagram - Organization Management System
+
+cloud "Internet" {
+    actor "User\n(Browser)" as User
+}
+
+package "Frontend Layer" FRONTEND_COLOR {
+    
+    component [Angular Application] as Angular {
+        component [Components] as Components
+        component [Services] as Services
+        component [Guards] as Guards
+        component [Interceptors] as Interceptors
+    }
+    
+    note right of Angular
+        Port: 4200
+        Framework: Angular 18
+        Language: TypeScript
+    end note
+}
+
+package "Backend Layer" BACKEND_COLOR {
+    
+    component [WildFly Application Server] as WildFly {
+        
+        package "REST API" {
+            component [OrganizationResource] as OrgResource
+            component [OrganizationOperationsResource] as OpsResource
+            component [CoordinatesResource] as CoordResource
+            component [LocationResource] as LocResource
+        }
+        
+        package "Business Logic" {
+            component [OrganizationRepository] as OrgRepo
+            component [CoordinatesRepository] as CoordRepo
+            component [AddressRepository] as AddrRepo
+            component [LocationRepository] as LocRepo
+        }
+        
+        package "Mappers" {
+            component [MapStruct Mappers] as Mappers
+        }
+        
+        package "WebSocket" {
+            component [OrganizationWebSocket] as WebSocket
+        }
+        
+        package "Filters & Config" {
+            component [CorsFilter] as CorsFilter
+            component [JacksonConfig] as Jackson
+        }
+    }
+    
+    note right of WildFly
+        Port: 8080
+        Server: WildFly 31
+        Framework: Jakarta EE 10
+        Language: Java 17
+    end note
+}
+
+database "Database Layer" DATABASE_COLOR {
+    component [PostgreSQL] as PostgreSQL {
+        storage [organization] as org_table
+        storage [coordinates] as coord_table
+        storage [address] as addr_table
+        storage [location] as loc_table
+    }
+    
+    note right of PostgreSQL
+        Port: 5432
+        Version: 16+
+        Schema: lab1
+    end note
+}
+
+' External Services
+cloud "External Services" EXTERNAL_COLOR {
+    component [Helios Server] as Helios
+    note right of Helios
+        PostgreSQL hosting
+        studs.dev.se.ifmo.ru
+    end note
+}
+
+' Connections - Frontend to Backend
+User --> Angular : HTTP/HTTPS
+Angular --> WildFly : REST API\n(JSON over HTTP)
+Angular --> WebSocket : WebSocket\nConnection
+
+Components --> Services : uses
+Services ..> Guards : protected by
+
+' Backend Internal Connections
+OrgResource --> OrgRepo : uses
+OrgResource --> CoordRepo : uses
+OrgResource --> AddrRepo : uses
+OrgResource --> Mappers : converts
+
+OpsResource --> OrgRepo : uses
+OpsResource --> AddrRepo : uses
+OpsResource --> Mappers : converts
+
+CoordResource --> CoordRepo : uses
+CoordResource --> Mappers : converts
+
+LocResource --> LocRepo : uses
+LocResource --> Mappers : converts
+
+' Backend to Database
+OrgRepo --> PostgreSQL : JPA/Hibernate\nJDBC
+CoordRepo --> PostgreSQL : JPA/Hibernate\nJDBC
+AddrRepo --> PostgreSQL : JPA/Hibernate\nJDBC
+LocRepo --> PostgreSQL : JPA/Hibernate\nJDBC
+
+' Database tables
+org_table --> coord_table : foreign key
+org_table --> addr_table : foreign key (2x)
+
+' External
+PostgreSQL ..> Helios : deployed on
+
+' WebSocket
+WebSocket ..> Angular : push notifications
+
+' Filters
+CorsFilter ..> OrgResource : intercepts
+CorsFilter ..> OpsResource : intercepts
+CorsFilter ..> CoordResource : intercepts
+
+interface "REST API" as RestAPI
+interface "WebSocket API" as WSApi
+interface "JDBC" as JDBC
+
+WildFly -up- RestAPI
+WildFly -up- WSApi
+PostgreSQL -up- JDBC
+
+Angular --> RestAPI : HTTP
+Angular --> WSApi : WS
+WildFly --> JDBC : SQL
+
+note bottom of RestAPI
+    Endpoints:
+    - /lab1/api/organizations
+    - /lab1/api/organizations/operations
+    - /lab1/api/coordinates
+    - /lab1/api/locations
+end note
+
+note bottom of WSApi
+    Endpoint:
+    - /lab1/ws/organizations
+    
+    Events:
+    - create
+    - update
+    - delete
+end note
+
+@enduml
+

@@ -1,0 +1,140 @@
+@startuml Sequence Diagram - Special Operations
+
+!define CLIENT_COLOR #E3F2FD
+!define RESOURCE_COLOR #F5F5F5
+!define REPOSITORY_COLOR #E8F5E9
+!define DATABASE_COLOR #FFE0B2
+
+skinparam backgroundColor white
+skinparam shadowing false
+
+title Sequence Diagram - Special Operations
+
+actor "Client" as Client CLIENT_COLOR
+participant "OrganizationOperationsResource" as Resource RESOURCE_COLOR
+participant "OrganizationRepository" as Repository REPOSITORY_COLOR
+participant "AddressRepository" as AddrRepo REPOSITORY_COLOR
+database "PostgreSQL" as DB DATABASE_COLOR
+
+== Operation 1: Delete by Type ==
+
+Client -> Resource : DELETE /operations/delete-by-type/GOVERNMENT
+activate Resource
+
+Resource -> Repository : findFirstByTypeAny(GOVERNMENT)
+activate Repository
+Repository -> DB : SELECT * FROM organization\nWHERE type='GOVERNMENT'\nORDER BY id ASC\nLIMIT 1
+activate DB
+DB --> Repository : Organization
+deactivate DB
+Repository --> Resource : Organization
+deactivate Repository
+
+alt Organization found
+    Resource -> Repository : delete(organizationId)
+    activate Repository
+    Repository -> DB : DELETE FROM organization WHERE id=?
+    activate DB
+    DB --> Repository : success
+    deactivate DB
+    Repository --> Resource : void
+    deactivate Repository
+    Resource --> Client : HTTP 200 OK\n{"message": "Organization deleted"}
+else Organization not found
+    Resource --> Client : HTTP 404 NOT FOUND\n{"message": "No organizations found"}
+end
+
+deactivate Resource
+
+== Operation 2: Sum Ratings ==
+
+Client -> Resource : GET /operations/sum-ratings
+activate Resource
+
+Resource -> Repository : sumAllRatings()
+activate Repository
+Repository -> DB : SELECT SUM(rating)\nFROM organization
+activate DB
+DB --> Repository : Double (sum)
+deactivate DB
+Repository --> Resource : Double
+deactivate Repository
+
+Resource --> Client : HTTP 200 OK\n{"sumRatings": 123.45}
+deactivate Resource
+
+== Operation 3: Find by Name Prefix ==
+
+Client -> Resource : GET /operations/name-starts-with/Tech
+activate Resource
+
+Resource -> Repository : findByNameStartingWith("Tech")
+activate Repository
+Repository -> DB : SELECT * FROM organization\nWHERE LOWER(name) LIKE LOWER('Tech%')
+activate DB
+DB --> Repository : List<Organization>
+deactivate DB
+Repository --> Resource : List<Organization>
+deactivate Repository
+
+Resource --> Client : HTTP 200 OK\n[OrganizationJson, ...]
+deactivate Resource
+
+== Operation 4: Average Employees Top 10 ==
+
+Client -> Resource : GET /operations/average-employees-top10
+activate Resource
+
+Resource -> Repository : averageEmployeesOfTop10ByTurnover()
+activate Repository
+Repository -> DB : SELECT employeesCount\nFROM organization\nORDER BY annualTurnover DESC\nLIMIT 10
+activate DB
+DB --> Repository : List<Integer>
+deactivate DB
+Repository -> Repository : calculate average
+Repository --> Resource : Double (average)
+deactivate Repository
+
+Resource --> Client : HTTP 200 OK\n{"averageEmployees": 45.67}
+deactivate Resource
+
+== Operation 5: Change Address Top 2 ==
+
+Client -> Resource : PATCH /operations/change-address-top2\n(AddressJson)
+activate Resource
+
+Resource -> AddrRepo : save(new Address)
+activate AddrRepo
+AddrRepo -> DB : INSERT INTO address\n(street) VALUES (?)
+activate DB
+DB --> AddrRepo : saved Address
+deactivate DB
+AddrRepo --> Resource : Address
+deactivate AddrRepo
+
+Resource -> Repository : findTop2ByAnnualTurnover()
+activate Repository
+Repository -> DB : SELECT * FROM organization\nORDER BY annualTurnover DESC\nLIMIT 2
+activate DB
+DB --> Repository : List<Organization> (top 2)
+deactivate DB
+Repository --> Resource : List<Organization>
+deactivate Repository
+
+loop for each organization in top 2
+    Resource -> Resource : setOfficialAddress(newAddress)
+    Resource -> Repository : save(organization)
+    activate Repository
+    Repository -> DB : UPDATE organization\nSET official_address_id=?\nWHERE id=?
+    activate DB
+    DB --> Repository : updated Organization
+    deactivate DB
+    Repository --> Resource : Organization
+    deactivate Repository
+end
+
+Resource --> Client : HTTP 200 OK\n[UpdatedOrganizationJson, ...]
+deactivate Resource
+
+@enduml
+

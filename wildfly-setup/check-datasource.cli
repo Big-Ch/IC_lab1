@@ -1,0 +1,12 @@
+# Скрипт для проверки существующего DataSource
+
+connect
+
+# Проверка существования DataSource
+echo "=== Checking existing PostgresDS ==="
+/subsystem=datasources/data-source=PostgresDS:read-resource
+
+# Тест подключения
+echo "=== Testing connection ==="
+/subsystem=datasources/data-source=PostgresDS:test-connection-in-pool
+

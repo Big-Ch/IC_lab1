@@ -1,0 +1,91 @@
+<div class="container">
+  <h2>Special Operations</h2>
+
+  <div class="messages">
+    <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
+    <div *ngIf="successMessage" class="success-message">{{ successMessage }}</div>
+  </div>
+
+  <!-- Delete by type -->
+  <div class="operation-section">
+    <h3>Delete Organization by Type</h3>
+    <p>Delete one organization with the specified type</p>
+    <div class="form-group">
+      <select [(ngModel)]="selectedType" class="form-control">
+        <option *ngFor="let type of organizationTypes" [value]="type">
+          {{ type }}
+        </option>
+      </select>
+      <button class="btn btn-danger" (click)="deleteByType()">Delete</button>
+    </div>
+  </div>
+
+  <!-- Sum ratings -->
+  <div class="operation-section">
+    <h3>Calculate Sum of All Ratings</h3>
+    <p>Calculate the total sum of rating values for all organizations</p>
+    <button class="btn btn-primary" (click)="calculateSumRatings()">Calculate</button>
+    <div *ngIf="sumRatings !== null" class="result">
+      <strong>Sum of Ratings:</strong> {{ sumRatings }}
+    </div>
+  </div>
+
+  <!-- Name starts with -->
+  <div class="operation-section">
+    <h3>Find Organizations by Name Prefix</h3>
+    <p>Find all organizations whose name starts with the specified prefix</p>
+    <div class="form-group">
+      <input
+        type="text"
+        [(ngModel)]="namePrefix"
+        placeholder="Enter name prefix"
+        class="form-control"
+        (keyup.enter)="searchByNamePrefix()"
+      />
+      <button class="btn btn-primary" (click)="searchByNamePrefix()">Search</button>
+    </div>
+    <div *ngIf="organizationsByName.length > 0" class="result">
+      <h4>Results:</h4>
+      <ul>
+        <li *ngFor="let org of organizationsByName">
+          {{ org.name }} (ID: {{ org.id }}, Type: {{ org.type }})
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Average employees top 10 -->
+  <div class="operation-section">
+    <h3>Average Employees of Top 10 Organizations</h3>
+    <p>Calculate the average number of employees for the 10 largest organizations by annual turnover</p>
+    <button class="btn btn-primary" (click)="calculateAverageEmployeesTop10()">Calculate</button>
+    <div *ngIf="averageEmployees !== null" class="result">
+      <strong>Average Employees:</strong> {{ averageEmployees | number:'1.2-2' }}
+    </div>
+  </div>
+
+  <!-- Change address top 2 -->
+  <div class="operation-section">
+    <h3>Change Address of Top 2 Organizations</h3>
+    <p>Change the official address of the 2 largest organizations by annual turnover</p>
+    <div class="form-group">
+      <input
+        type="text"
+        [(ngModel)]="newAddressStreet"
+        placeholder="Enter new address"
+        class="form-control"
+        maxlength="180"
+      />
+      <button class="btn btn-warning" (click)="changeAddressTop2()">Update Address</button>
+    </div>
+    <div *ngIf="updatedOrganizations.length > 0" class="result">
+      <h4>Updated Organizations:</h4>
+      <ul>
+        <li *ngFor="let org of updatedOrganizations">
+          {{ org.name }} (ID: {{ org.id }}) - New Address: {{ org.officialAddress?.street }}
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+

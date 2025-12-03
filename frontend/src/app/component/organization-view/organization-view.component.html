@@ -1,0 +1,64 @@
+<div class="container">
+  <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
+
+  <div *ngIf="organization" class="organization-details">
+    <h2>Organization Details</h2>
+
+    <div class="detail-row">
+      <span class="label">ID:</span>
+      <span class="value">{{ organization.id }}</span>
+    </div>
+
+    <div class="detail-row">
+      <span class="label">Name:</span>
+      <span class="value">{{ organization.name }}</span>
+    </div>
+
+    <div class="detail-row">
+      <span class="label">Coordinates:</span>
+      <span class="value">({{ organization.coordinates.x }}, {{ organization.coordinates.y }})</span>
+    </div>
+
+    <div class="detail-row">
+      <span class="label">Creation Date:</span>
+      <span class="value">{{ organization.creationDate }}</span>
+    </div>
+
+    <div class="detail-row">
+      <span class="label">Annual Turnover:</span>
+      <span class="value">{{ organization.annualTurnover }}</span>
+    </div>
+
+    <div class="detail-row">
+      <span class="label">Employees Count:</span>
+      <span class="value">{{ organization.employeesCount }}</span>
+    </div>
+
+    <div class="detail-row">
+      <span class="label">Rating:</span>
+      <span class="value">{{ organization.rating }}</span>
+    </div>
+
+    <div class="detail-row">
+      <span class="label">Type:</span>
+      <span class="value">{{ organization.type }}</span>
+    </div>
+
+    <div class="detail-row" *ngIf="organization.officialAddress">
+      <span class="label">Official Address:</span>
+      <span class="value">{{ organization.officialAddress.street || 'N/A' }}</span>
+    </div>
+
+    <div class="detail-row" *ngIf="organization.postalAddress">
+      <span class="label">Postal Address:</span>
+      <span class="value">{{ organization.postalAddress.street || 'N/A' }}</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" (click)="editOrganization()">Edit</button>
+      <button class="btn btn-danger" (click)="deleteOrganization()">Delete</button>
+      <button class="btn btn-secondary" (click)="back()">Back to List</button>
+    </div>
+  </div>
+</div>
+
